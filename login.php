@@ -72,12 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <button type="submit" class="btn btn-primary btn-block">Entrar al Portal</button>
         </form>
 
-        <div class="demo-creds">
-            <strong>Cuenta Admin para pruebas en XAMPP:</strong><br>
-            Correo: <code>admin@aerovanguard.com</code><br>
-            Clave: <code>AdminAero2026!</code>
-        </div>
-
+        
         <p class="auth-footer">
             ¿No tienes cuenta? <a href="register.php">Crear cuenta nueva</a> · <a href="index.php">Volver al inicio</a>
         </p>
