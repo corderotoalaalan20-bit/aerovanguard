@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $password = $_POST['password'] ?? '';
         $confirm = $_POST['confirm_password'] ?? '';
 
-        if (mb_strlen($name) < 2) {
+        if (strlen($name) < 2) {
             $error = 'Ingresa tu nombre completo.';
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $error = 'Ingresa un correo electrónico válido.';
@@ -28,33 +28,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($password !== $confirm) {
             $error = 'Las contraseñas no coinciden.';
         } else {
-            $pdo = get_db();
-            $exists = $pdo->prepare("SELECT id FROM users WHERE email = ?");
-            $exists->execute([$email]);
-            if ($exists->fetch()) {
-                $error = 'Ya existe una cuenta registrada con ese correo.';
-            } else {
-                $stmt = $pdo->prepare("INSERT INTO users (name, email, password_hash, specialty, role, created_at) VALUES (?, ?, ?, ?, 'user', ?)");
-                $stmt->execute([
-                    $name,
-                    $email,
-                    password_hash($password, PASSWORD_DEFAULT),
-                    $specialty,
-                    date('Y-m-d H:i:s'),
-                ]);
-                $idStmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
-                $idStmt->execute([$email]);
-                $newId = (int)$idStmt->fetchColumn();
-                session_regenerate_id(true);
-                $_SESSION['user'] = [
-                    'id' => $newId,
-                    'name' => $name,
-                    'email' => $email,
-                    'specialty' => $specialty,
-                    'role' => 'user',
-                ];
-                header('Location: index.php');
-                exit;
+            try {
+                $pdo = get_db();
+                $exists = $pdo->prepare("SELECT id FROM users WHERE email = ?");
+                $exists->execute([$email]);
+                if ($exists->fetch()) {
+                    $error = 'Ya existe una cuenta registrada con ese correo.';
+                } else {
+                    $stmt = $pdo->prepare("INSERT INTO users (name, email, password_hash, specialty, role, created_at) VALUES (?, ?, ?, ?, 'user', ?)");
+                    $stmt->execute([
+                        $name,
+                        $email,
+                        password_hash($password, PASSWORD_DEFAULT),
+                        $specialty,
+                        date('Y-m-d H:i:s'),
+                    ]);
+                    $idStmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
+                    $idStmt->execute([$email]);
+                    $newId = (int)$idStmt->fetchColumn();
+
+                    session_regenerate_id(true);
+                    $_SESSION['user'] = [
+                        'id' => $newId,
+                        'name' => $name,
+                        'email' => $email,
+                        'specialty' => $specialty,
+                        'role' => 'user',
+                    ];
+                    header('Location: index.php');
+                    exit;
+                }
+            } catch (Throwable $ex) {
+                $error = 'No se pudo completar el registro: ' . $ex->getMessage();
             }
         }
     }
