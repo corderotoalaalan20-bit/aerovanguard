@@ -1,0 +1,8 @@
+# Base de datos local de XAMPP (SQLite)
+data/*.sqlite
+data/*.sqlite-journal
+# Archivos temporales y del sistema
+.DS_Store
+Thumbs.db
+vendor/
+config/env.local.php
